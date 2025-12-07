@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Question Bank & Test Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elevated: #111827;
+      --bg-hover: #1f2937;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --border: #1f2937;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.98));
+      border-radius: 1.5rem;
+      border: 1px solid rgba(148,163,184,0.18);
+      box-shadow: 0 24px 80px rgba(15,23,42,0.75);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(148,163,184,0.2);
+      padding-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    header h1 span.logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 0.9rem;
+      background: radial-gradient(circle at 30% 20%, #38bdf8, #3b82f6 40%, #0f172a 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: white;
+      font-size: 1rem;
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.9);
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--text-muted);
+      background: rgba(15,23,42,0.8);
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(37,99,235,0.12), transparent 55%);
+      border-radius: 1.25rem;
+      border: 1px solid rgba(148,163,184,0.3);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      padding: 0.75rem 0.9rem;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    textarea:focus {
+      outline: 1px solid var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.5);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.8);
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      box-shadow: 0 12px 28px rgba(37,99,235,0.55);
+    }
+
+    .btn-ghost {
+      border-style: dashed;
+      color: var(--text-muted);
+      background: rgba(15,23,42,0.7);
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(15,23,42,0.6);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    label.file-label {
+      cursor: pointer;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: var(--text-muted);
+    }
+
+    .question-list {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .question-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.75rem;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+    }
+
+    .question-item:nth-child(odd) {
+      background: rgba(15,23,42,0.7);
+    }
+
+    .question-item:nth-child(even) {
+      background: rgba(15,23,42,0.9);
+    }
+
+    .question-item:hover {
+      border-color: rgba(59,130,246,0.6);
+    }
+
+    .question-text {
+      flex: 1;
+      white-space: pre-wrap;
+    }
+
+    .question-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      align-items: flex-end;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .question-meta button {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+    }
+
+    .question-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .small-input {
+      width: 70px;
+      padding: 0.25rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      font-size: 0.8rem;
+    }
+
+    .small-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.5);
+    }
+
+    .section-divider {
+      height: 1px;
+      width: 100%;
+      background: radial-gradient(circle, rgba(148,163,184,0.4), transparent 60%);
+      margin: 0.5rem 0;
+    }
+
+    .test-output {
+      min-height: 160px;
+      border-radius: 0.9rem;
+      border: 1px dashed rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.9);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+
+    .footer {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .link {
+      color: #93c5fd;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>
+          <span class="logo">Q</span>
+          Question Bank & Test Generator
+        </h1>
+        <p>Upload or paste a document ➜ auto-extract questions ➜ build and print tests.</p>
+      </div>
+      <div class="badge">
+        Local only • Saved in your browser
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- LEFT: INPUT & EXTRACTION -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. Add document</div>
+            <div class="card-subtitle">Paste text or upload a .txt file. Questions ending with “?” will be detected.</div>
+          </div>
+          <div class="pill">Document → Questions</div>
+        </div>
+
+        <textarea id="docInput" placeholder="Paste your document text here... (e.g. a worksheet or exam paper)"></textarea>
+
+        <div class="controls-row">
+          <label class="btn btn-ghost file-label">
+            <input type="file" id="fileInput" accept=".txt" />
+            📄 Upload .txt file
+          </label>
+
+          <button class="btn btn-primary" id="extractBtn">⚙️ Extract questions</button>
+
+          <button class="btn" id="clearInputBtn">🧹 Clear text</button>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <div class="card-header" style="margin-top:0.25rem;">
+          <div>
+            <div class="card-title">2. Extracted questions (this document)</div>
+            <div class="card-subtitle">Review and add to your permanent question bank.</div>
+          </div>
+          <div class="question-count" id="tempCount">0 questions found</div>
+        </div>
+
+        <div class="question-list" id="tempQuestionList"></div>
+
+        <div class="controls-row">
+          <button class="btn btn-primary" id="saveAllBtn">💾 Save all to bank</button>
+          <button class="btn" id="clearTempBtn">🗑 Clear extracted</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: BANK & TEST BUILDER -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Question bank (saved)</div>
+            <div class="card-subtitle">Stored in this browser using localStorage. Add from any document.</div>
+          </div>
+          <div class="question-count" id="bankCount">0 in bank</div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn" id="selectAllBtn">✅ Select all</button>
+          <button class="btn" id="clearSelectionBtn">❌ Clear selection</button>
+          <button class="btn" id="deleteSelectedBtn">🗑 Remove selected</button>
+          <button class="btn btn-ghost" id="clearBankBtn">⚠️ Clear entire bank</button>
+        </div>
+
+        <div class="question-list" id="bankQuestionList"></div>
+
+        <div class="section-divider"></div>
+
+        <div class="card-header">
+          <div>
+            <div class="card-title">4. Generate test</div>
+            <div class="card-subtitle">Use selected questions or generate a random test.</div>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted); display:block;">Random questions</label>
+            <input type="number" min="1" class="small-input" id="numRandom" value="5" />
+          </div>
+
+          <button class="btn btn-primary" id="generateFromSelectedBtn">
+            ✂️ From selected
+          </button>
+
+          <button class="btn" id="generateRandomBtn">
+            🎲 Random from bank
+          </button>
+
+          <button class="btn" id="printBtn">
+            🖨 Print test
+          </button>
+        </div>
+
+        <div class="test-output" id="testOutput" placeholder="Generated test will appear here..."></div>
+
+        <div class="footer">
+          <span>Tip: Once you’re happy with a test, you can copy & paste it into Word for final formatting.</span>
+          <span class="link" id="exportBankBtn">Export bank (JSON)</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- Storage key for localStorage ---
+    const STORAGE_KEY = "questionBank_v1";
+
+    // --- DOM elements ---
+    const docInput = document.getElementById("docInput");
+    const fileInput = document.getElementById("fileInput");
+    const extractBtn = document.getElementById("extractBtn");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+
+    const tempQuestionListEl = document.getElementById("tempQuestionList");
+    const tempCountEl = document.getElementById("tempCount");
+    const saveAllBtn = document.getElementById("saveAllBtn");
+    const clearTempBtn = document.getElementById("clearTempBtn");
+
+    const bankQuestionListEl = document.getElementById("bankQuestionList");
+    const bankCountEl = document.getElementById("bankCount");
+    const selectAllBtn = document.getElementById("selectAllBtn");
+    const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+    const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
+    const clearBankBtn = document.getElementById("clearBankBtn");
+
+    const numRandomInput = document.getElementById("numRandom");
+    const generateFromSelectedBtn = document.getElementById("generateFromSelectedBtn");
+    const generateRandomBtn = document.getElementById("generateRandomBtn");
+    const printBtn = document.getElementById("printBtn");
+    const testOutputEl = document.getElementById("testOutput");
+    const exportBankBtn = document.getElementById("exportBankBtn");
+
+    // --- State ---
+    let tempQuestions = [];
+    let bankQuestions = [];
+
+    // --- Helpers for localStorage ---
+    function loadBank() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        bankQuestions = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error("Error loading bank:", e);
+        bankQuestions = [];
+      }
+      renderBank();
+    }
+
+    function saveBank() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bankQuestions));
+      renderBank();
+    }
+
+    // --- Question extraction: simple rule = lines containing ? ---
+    function extractQuestionsFromText(text) {
+      const lines = text
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      const questions = [];
+
+      for (let line of lines) {
+        // Basic check: has a question mark and at least 3 words
+        if (line.includes("?")) {
+          // If multiple questions in one line, split them
+          const parts = line.split("?").map(p => p.trim()).filter(p => p.length > 0);
+          for (let p of parts) {
+            const q = p.endsWith("?") ? p : p + "?";
+            if (q.split(/\s+/).length >= 3) {
+              questions.push(q);
+            }
+          }
+        }
+      }
+
+      return questions;
+    }
+
+    // --- Render temp questions (current doc) ---
+    function renderTemp() {
+      tempQuestionListEl.innerHTML = "";
+      tempCountEl.textContent = `${tempQuestions.length} question${tempQuestions.length === 1 ? "" : "s"} found`;
+
+      if (tempQuestions.length === 0) {
+        tempQuestionListEl.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted); padding:0.4rem 0.2rem;">
+          No questions detected yet. Paste text and click “Extract questions”.
+        </div>`;
+        return;
+      }
+
+      tempQuestions.forEach((q, index) => {
+        const item = document.createElement("div");
+        item.className = "question-item";
+
+        const text = document.createElement("div");
+        text.className = "question-text";
+        text.textContent = q;
+
+        const meta = document.createElement("div");
+        meta.className = "question-meta";
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "⬇ Add to bank";
+        btn.style.fontSize = "0.75rem";
+
+        btn.addEventListener("click", () => {
+          bankQuestions.push(q);
+          saveBank();
+        });
+
+        meta.appendChild(btn);
+        item.appendChild(text);
+        item.appendChild(meta);
+        tempQuestionListEl.appendChild(item);
+      });
+    }
+
+    // --- Render bank questions ---
+    function renderBank() {
+      bankQuestionListEl.innerHTML = "";
+      bankCountEl.textContent = `${bankQuestions.length} in bank`;
+
+      if (bankQuestions.length === 0) {
+        bankQuestionListEl.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted); padding:0.4rem 0.2rem;">
+          Your question bank is empty. Add questions from extracted results.
+        </div>`;
+        return;
+      }
+
+      bankQuestions.forEach((q, index) => {
+        const item = document.createElement("div");
+        item.className = "question-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.dataset.index = index;
+
+        const text = document.createElement("div");
+        text.className = "question-text";
+        text.textContent = q;
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        bankQuestionListEl.appendChild(item);
+      });
+    }
+
+    // --- Get selected question indices from bank ---
+    function getSelectedIndices() {
+      const checkboxes = bankQuestionListEl.querySelectorAll('input[type="checkbox"]');
+      const indices = [];
+      checkboxes.forEach(cb => {
+        if (cb.checked) {
+          indices.push(parseInt(cb.dataset.index, 10));
+        }
+      });
+      return indices;
+    }
+
+    // --- Generate test text from given questions ---
+    function buildTestText(questions) {
+      if (questions.length === 0) {
+        return "No questions selected.\n\nUse the controls above to add questions and generate a test.";
+      }
+
+      let lines = [];
+      lines.push("Name: ____________________________    Date: ____________");
+      lines.push("Class: ___________________________\n");
+      lines.push("Test / Quiz\n");
+      questions.forEach((q, i) => {
+        lines.push(`${i + 1}. ${q}`);
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    // --- Event listeners ---
+
+    // File upload (.txt)
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        docInput.value = event.target.result;
+      };
+      reader.readAsText(file);
+      // Reset so re-upload of same file works
+      fileInput.value = "";
+    });
+
+    // Extract questions from text
+    extractBtn.addEventListener("click", () => {
+      const text = docInput.value || "";
+      const extracted = extractQuestionsFromText(text);
+      tempQuestions = extracted;
+      renderTemp();
+    });
+
+    clearInputBtn.addEventListener("click", () => {
+      docInput.value = "";
+    });
+
+    saveAllBtn.addEventListener("click", () => {
+      if (tempQuestions.length === 0) return;
+      bankQuestions = bankQuestions.concat(tempQuestions);
+      saveBank();
+    });
+
+    clearTempBtn.addEventListener("click", () => {
+      tempQuestions = [];
+      renderTemp();
+    });
+
+    selectAllBtn.addEventListener("click", () => {
+      const checkboxes = bankQuestionListEl.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(cb => cb.checked = true);
+    });
+
+    clearSelectionBtn.addEventListener("click", () => {
+      const checkboxes = bankQuestionListEl.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(cb => cb.checked = false);
+    });
+
+    deleteSelectedBtn.addEventListener("click", () => {
+      const indices = getSelectedIndices().sort((a, b) => b - a); // delete from end
+      if (indices.length === 0) return;
+      indices.forEach(i => bankQuestions.splice(i, 1));
+      saveBank();
+    });
+
+    clearBankBtn.addEventListener("click", () => {
+      if (!confirm("Clear the entire question bank? This cannot be undone.")) return;
+      bankQuestions = [];
+      saveBank();
+    });
+
+    generateFromSelectedBtn.addEventListener("click", () => {
+      const indices = getSelectedIndices();
+      const selectedQuestions = indices.map(i => bankQuestions[i]);
+      const testText = buildTestText(selectedQuestions);
+      testOutputEl.textContent = testText;
+    });
+
+    generateRandomBtn.addEventListener("click", () => {
+      const n = parseInt(numRandomInput.value, 10) || 0;
+      if (bankQuestions.length === 0 || n <= 0) {
+        testOutputEl.textContent = "Not enough questions to generate a random test.";
+        return;
+      }
+      const shuffled = [...bankQuestions].sort(() => Math.random() - 0.5);
+      const chosen = shuffled.slice(0, Math.min(n, bankQuestions.length));
+      const testText = buildTestText(chosen);
+      testOutputEl.textContent = testText;
+    });
+
+    printBtn.addEventListener("click", () => {
+      const win = window.open("", "_blank");
+      const html = `
+        <html>
+          <head>
+            <title>Generated Test</title>
+            <style>
+              body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 2rem; }
+              pre { white-space: pre-wrap; font-size: 14px; }
+            </style>
+          </head>
+          <body>
+            <pre>${testOutputEl.textContent.replace(/</g, "&lt;")}</pre>
+          </body>
+        </html>
+      `;
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      win.print();
+    });
+
+    exportBankBtn.addEventListener("click", () => {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(bankQuestions, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "question_bank.json");
+      a.click();
+    });
+
+    // --- Initialise ---
+    loadBank();
+    renderTemp();
+  </script>
+</body>
+</html>
